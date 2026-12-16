@@ -959,7 +959,7 @@ TOOLS = [
 BY_NAME = {t["name"]: t for t in TOOLS}
 
 
-def handle(msg):
+def handle(msg, *, registry=BY_NAME, instructions=INSTRUCTIONS):
     method = msg.get("method")
     params = msg.get("params") or {}
     if method == "initialize":
@@ -967,14 +967,14 @@ def handle(msg):
             "protocolVersion": params.get("protocolVersion", "2025-06-18"),
             "capabilities": {"tools": {}},
             "serverInfo": {"name": "tripo", "version": "1.3.0"},
-            "instructions": INSTRUCTIONS,
+            "instructions": instructions,
         }
     if method == "ping":
         return {}
     if method == "tools/list":
-        return {"tools": [{k: v for k, v in t.items() if k != "run"} for t in TOOLS]}
+        return {"tools": [{k: v for k, v in t.items() if k != "run"} for t in registry.values()]}
     if method == "tools/call":
-        tool = BY_NAME.get(params.get("name"))
+        tool = registry.get(params.get("name"))
         if tool is None:
             raise LookupError(f"unknown tool {params.get('name')}")
         try:
@@ -985,7 +985,7 @@ def handle(msg):
     raise LookupError(f"method not found: {method}")
 
 
-def main():
+def main(*, registry=BY_NAME, instructions=INSTRUCTIONS):
     for line in sys.stdin:
         line = line.strip()
         if not line:
@@ -999,7 +999,8 @@ def main():
         if "id" not in msg:
             continue  # a notification: nothing is answered
         try:
-            reply = {"jsonrpc": "2.0", "id": msg["id"], "result": handle(msg)}
+            result = handle(msg, registry=registry, instructions=instructions)
+            reply = {"jsonrpc": "2.0", "id": msg["id"], "result": result}
         except LookupError as e:
             reply = {"jsonrpc": "2.0", "id": msg["id"], "error": {"code": -32601, "message": str(e)}}
         except Exception as e:  # never let one request take the server down

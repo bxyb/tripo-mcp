@@ -1,5 +1,8 @@
 # tripo-mcp
 
+**Fork feature** · [Studio 国内站受限入口与测试说明](STUDIO-CN.md).
+Only the separate studio_cn.py entry point uses these restrictions.
+
 An MCP server that lets an AI assistant make 3D models and images with [Tripo](https://www.tripo3d.ai): text or image to model, four views to model, rigging, preset animations, format conversion and image generation, with the results downloaded to disk.
 
 One Python file, standard library only, spoken over stdio. Requires Python 3.9 or newer.
